@@ -11,24 +11,24 @@ type GameService interface {
 }
 
 type gameService struct {
-	games map[string]Game
+	repo GameRepo
 }
 
-func NewGameService() GameService {
+func NewGameService(repo GameRepo) GameService {
 	return &gameService{
-		games: make(map[string]Game),
+		repo: repo,
 	}
 }
 
 func (s *gameService) CreateGame() string {
 	game := newGame()
-	s.games[game.ID] = *game
+	s.repo.SaveGame(*game)
 	return game.ID
 }
 
 func (s *gameService) GetNextMove(id string) (int, int, error) {
-	game, ok := s.games[id]
-	if !ok {
+	game, err := s.repo.GetGame(id)
+	if err != nil {
 		return -1, -1, errors.New("Такой игры нет")
 	}
 	row, col := BestMove(game.Board)
@@ -36,8 +36,8 @@ func (s *gameService) GetNextMove(id string) (int, int, error) {
 }
 
 func (s *gameService) ValidateBoard(id string, newBoard Board) error {
-	game, ok := s.games[id]
-	if !ok {
+	game, err := s.repo.GetGame(id)
+	if err != nil {
 		return errors.New("Такой игры нет")
 	}
 	diffs := 0
@@ -58,8 +58,8 @@ func (s *gameService) ValidateBoard(id string, newBoard Board) error {
 }
 
 func (s *gameService) IsGameOver(id string) (bool, error) {
-	game, ok := s.games[id]
-	if !ok {
+	game, err := s.repo.GetGame(id)
+	if err != nil {
 		return false, errors.New("Такой игры нет")
 	}
 	grade := Evaluate(game.Board)
