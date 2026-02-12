@@ -2,21 +2,31 @@ package domain
 
 import (
 	"errors"
-
-	"github.com/google/uuid"
 )
 
 type GameService interface {
-	GetNextMove(gameID uuid.UUID) (row, col int, err error)
-	ValidateBoard(gameID uuid.UUID, newBoard Board) error
-	IsGameOver(gameID uuid.UUID) (bool, error)
+	GetNextMove(id string) (row, col int, err error)
+	ValidateBoard(id string, newBoard Board) error
+	IsGameOver(id string) (bool, error)
 }
 
 type gameService struct {
-	games map[uuid.UUID]Game
+	games map[string]Game
 }
 
-func (s *gameService) GetNextMove(id uuid.UUID) (int, int, error) {
+func NewGameService() GameService {
+	return &gameService{
+		games: make(map[string]Game),
+	}
+}
+
+func (s *gameService) CreateGame() string {
+	game := newGame()
+	s.games[game.ID] = *game
+	return game.ID
+}
+
+func (s *gameService) GetNextMove(id string) (int, int, error) {
 	game, ok := s.games[id]
 	if !ok {
 		return -1, -1, errors.New("Такой игры нет")
@@ -25,7 +35,7 @@ func (s *gameService) GetNextMove(id uuid.UUID) (int, int, error) {
 	return row, col, nil
 }
 
-func (s *gameService) ValidateBoard(id uuid.UUID, newBoard Board) error {
+func (s *gameService) ValidateBoard(id string, newBoard Board) error {
 	game, ok := s.games[id]
 	if !ok {
 		return errors.New("Такой игры нет")
@@ -47,7 +57,7 @@ func (s *gameService) ValidateBoard(id uuid.UUID, newBoard Board) error {
 	return nil
 }
 
-func (s *gameService) IsGameOver(id uuid.UUID) (bool, error) {
+func (s *gameService) IsGameOver(id string) (bool, error) {
 	game, ok := s.games[id]
 	if !ok {
 		return false, errors.New("Такой игры нет")
