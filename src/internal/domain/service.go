@@ -4,30 +4,41 @@ import (
 	"errors"
 )
 
+type Repository interface {
+	SaveGame(Game)
+	GetGame(string) (Game, error)
+}
+
 type GameService interface {
+	CreateGame() string
+	GetGame(string) (Game, error)
 	GetNextMove(id string) (row, col int, err error)
 	ValidateBoard(id string, newBoard Board) error
 	IsGameOver(id string) (bool, error)
 }
 
 type gameService struct {
-	repo GameRepo
+	Repo Repository
 }
 
-func NewGameService(repo GameRepo) GameService {
+func NewGameService(repo Repository) GameService {
 	return &gameService{
-		repo: repo,
+		Repo: repo,
 	}
 }
 
 func (s *gameService) CreateGame() string {
 	game := newGame()
-	s.repo.SaveGame(*game)
+	s.Repo.SaveGame(*game)
 	return game.ID
 }
 
+func (s *gameService) GetGame(id string) (Game, error) {
+	return s.Repo.GetGame(id)
+}
+
 func (s *gameService) GetNextMove(id string) (int, int, error) {
-	game, err := s.repo.GetGame(id)
+	game, err := s.Repo.GetGame(id)
 	if err != nil {
 		return -1, -1, errors.New("Такой игры нет")
 	}
@@ -36,7 +47,7 @@ func (s *gameService) GetNextMove(id string) (int, int, error) {
 }
 
 func (s *gameService) ValidateBoard(id string, newBoard Board) error {
-	game, err := s.repo.GetGame(id)
+	game, err := s.Repo.GetGame(id)
 	if err != nil {
 		return errors.New("Такой игры нет")
 	}
@@ -58,7 +69,7 @@ func (s *gameService) ValidateBoard(id string, newBoard Board) error {
 }
 
 func (s *gameService) IsGameOver(id string) (bool, error) {
-	game, err := s.repo.GetGame(id)
+	game, err := s.Repo.GetGame(id)
 	if err != nil {
 		return false, errors.New("Такой игры нет")
 	}
