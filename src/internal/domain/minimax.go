@@ -93,18 +93,36 @@ func min(a, b int) int {
 	return b
 }
 
-func BestMove(board Board) (int, int) {
+func BestMove(board Board, isX bool) (int, int) {
 	row, col := 0, 0
-	bestVal := -100
-	for i := range 3 {
-		for j := range 3 {
-			if board[i][j] == Empty {
-				board[i][j] = X
-				val := MiniMax(board, true, 0, -100, 100)
-				board[i][j] = Empty
-				if val > bestVal {
-					bestVal = val
-					row, col = i, j
+
+	if isX {
+		bestVal := -100
+		for i := range 3 {
+			for j := range 3 {
+				if board[i][j] == Empty {
+					board[i][j] = X
+					val := MiniMax(board, false, 0, -100, 100)
+					board[i][j] = Empty
+					if val > bestVal {
+						bestVal = val
+						row, col = i, j
+					}
+				}
+			}
+		}
+	} else {
+		bestVal := 100
+		for i := range 3 {
+			for j := range 3 {
+				if board[i][j] == Empty {
+					board[i][j] = O
+					val := MiniMax(board, true, 0, -100, 100)
+					board[i][j] = Empty
+					if val < bestVal {
+						bestVal = val
+						row, col = i, j
+					}
 				}
 			}
 		}

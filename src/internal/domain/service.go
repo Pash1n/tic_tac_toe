@@ -14,7 +14,26 @@ type GameService interface {
 	GetGame(string) (Game, error)
 	GetNextMove(id string) (row, col int, err error)
 	ValidateBoard(id string, newBoard Board) error
-	IsGameOver(id string) (bool, error)
+	IsGameOver(id string) (bool, int, error)
+	UpdateBoard(id string, newBoard Board) error
+}
+
+func (s *gameService) UpdateBoard(id string, newBoard Board) error {
+	game, err := s.Repo.GetGame(id)
+	if err != nil {
+		return errors.New("Такой игры нет")
+	}
+
+	err = s.ValidateBoard(id, newBoard)
+	if err != nil {
+		return err
+	}
+
+	game.Board = newBoard
+	game.Turn = -game.Turn
+	s.Repo.SaveGame(game)
+
+	return nil
 }
 
 type gameService struct {
@@ -42,7 +61,9 @@ func (s *gameService) GetNextMove(id string) (int, int, error) {
 	if err != nil {
 		return -1, -1, errors.New("Такой игры нет")
 	}
-	row, col := BestMove(game.Board)
+	isComputerX := game.Turn == X
+
+	row, col := BestMove(game.Board, isComputerX)
 	return row, col, nil
 }
 
@@ -62,20 +83,26 @@ func (s *gameService) ValidateBoard(id string, newBoard Board) error {
 			}
 		}
 	}
-	if diffs != 1 {
+	if diffs > 1 {
 		return errors.New("ЧИТЕР")
+	} else if diffs == 0 {
+		return errors.New("ЗАБЫЛ СХОДИТЬ")
 	}
 	return nil
 }
 
-func (s *gameService) IsGameOver(id string) (bool, error) {
+func (s *gameService) IsGameOver(id string) (bool, int, error) {
 	game, err := s.Repo.GetGame(id)
 	if err != nil {
-		return false, errors.New("Такой игры нет")
+		return false, Empty, errors.New("Такой игры нет")
 	}
 	grade := Evaluate(game.Board)
-	if grade == 10 || grade == -10 || !IsEmptyCells(game.Board) {
-		return true, nil
+	if grade == 10 {
+		return true, X, nil
+	} else if grade == -10 {
+		return true, O, nil
+	} else if !IsEmptyCells(game.Board) {
+		return true, Empty, nil
 	}
-	return false, nil
+	return false, Empty, nil
 }
