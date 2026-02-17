@@ -6,12 +6,12 @@ func ToGameResponse(game *domain.Game) GameResponse {
 	winner := 0
 	isOver := false
 	grade := domain.Evaluate(game.Board)
-	if grade == 10 || grade == -10 {
+	if grade == domain.MaxGrade || grade == domain.MinGrade {
 		isOver = true
-		if grade == 10 {
-			winner = 1
+		if grade == domain.MaxGrade {
+			winner = domain.X
 		} else {
-			winner = -1
+			winner = domain.O
 		}
 	} else if !domain.IsEmptyCells(game.Board) {
 		isOver = true

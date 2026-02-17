@@ -28,7 +28,7 @@ func (gs *GameStorage) GetGame(id string) (domain.Game, error) {
 	defer gs.mu.Unlock()
 	game, exist := gs.games[id]
 	if !exist {
-		return domain.Game{}, errors.New("Такой игры нет")
+		return domain.Game{}, errors.New("Нет игры с таким ID")
 	}
 	return game, nil
 
