@@ -12,15 +12,13 @@ import (
 
 var Container = fx.Options(
 	fx.Provide(
-		datasource.NewStorage,
-
-		func(storage *datasource.GameStorage) domain.Repository {
-			return storage
-		},
-		domain.NewGameService,
-		web.NewGameHandler,
-		web.NewRouter,
-	),
+    datasource.NewStorage,
+    datasource.NewRepository,
+    fx.Annotate(domain.NewGameService, fx.As(new(domain.GameService)),
+    ),
+    web.NewGameHandler,
+    web.NewRouter,
+),
 
 	fx.Invoke(StartServer),
 )

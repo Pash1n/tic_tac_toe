@@ -8,10 +8,10 @@ import (
 )
 
 type GameHandler struct {
-	service *domain.GameService
+	service domain.GameService
 }
 
-func NewGameHandler(service *domain.GameService) *GameHandler {
+func NewGameHandler(service domain.GameService) *GameHandler {
 	return &GameHandler{
 		service: service,
 	}

@@ -17,6 +17,10 @@ func NewStorage() *GameStorage {
 	}
 }
 
+func NewRepository(storage *GameStorage) domain.Repository {
+	return storage
+}
+
 func (gs *GameStorage) SaveGame(g domain.Game) {
 	gs.mu.Lock()
 	defer gs.mu.Unlock()

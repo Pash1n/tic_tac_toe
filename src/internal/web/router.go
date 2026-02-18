@@ -15,27 +15,27 @@ func NewRouter(gameHandler *GameHandler) *Router {
 	}
 }
 
-func (r *Router) ServeHTTP(w http.ResponseWriter, req *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
+func (rout *Router) ServeHTTP(out http.ResponseWriter, in *http.Request) {
+	out.Header().Set("Content-Type", "application/json")
 	switch {
-	case req.URL.Path == "/games" && req.Method == http.MethodPost:
-		r.gameHandler.CreateGame(w, req)
-	case strings.HasPrefix(req.URL.Path, "/games/"):
-		pathParts := strings.Split(req.URL.Path, "/")
+	case in.URL.Path == "/games" && in.Method == http.MethodPost:
+		rout.gameHandler.CreateGame(out, in)
+	case strings.HasPrefix(in.URL.Path, "/games/"):
+		pathParts := strings.Split(in.URL.Path, "/")
 		if len(pathParts) == 3 {
-			switch req.Method {
+			switch in.Method {
 			case http.MethodGet:
-				r.gameHandler.GetGame(w, req)
+				rout.gameHandler.GetGame(out, in)
 			case http.MethodPost:
-				r.gameHandler.UpdateGame(w, req)
+				rout.gameHandler.UpdateGame(out, in)
 			default:
-				http.Error(w, `{"error": "Неверный метод"}`, http.StatusMethodNotAllowed)
+				http.Error(out, `{"error": "Неверный метод"}`, http.StatusMethodNotAllowed)
 			}
 		} else {
-			http.Error(w, `{"error": "Неверный путь"}`, http.StatusNotFound)
+			http.Error(out, `{"error": "Неверный путь"}`, http.StatusNotFound)
 		}
 
 	default:
-		http.Error(w, `{"error": "Не найдено"}`, http.StatusNotFound)
+		http.Error(out, `{"error": "Не найдено"}`, http.StatusNotFound)
 	}
 }
