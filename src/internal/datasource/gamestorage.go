@@ -8,32 +8,35 @@ import (
 
 type GameStorage struct {
 	mu    sync.Mutex
-	games map[string]domain.Game
+	games map[string]GameData
 }
 
 func NewStorage() *GameStorage {
 	return &GameStorage{
-		games: make(map[string]domain.Game),
+		games: make(map[string]GameData),
 	}
 }
 
-func NewRepository(storage *GameStorage) domain.Repository {
+func NewRepository(storage *GameStorage) domain.Repository { 
 	return storage
 }
 
 func (gs *GameStorage) SaveGame(g domain.Game) {
 	gs.mu.Lock()
 	defer gs.mu.Unlock()
-	gs.games[g.ID] = g
+	
+	data := ToData(g)
+	gs.games[g.ID] = data
 }
 
-func (gs *GameStorage) GetGame(id string) (domain.Game, error) {
+func (gs *GameStorage) GetGame(id string) (domain.Game, error) { 
 	gs.mu.Lock()
 	defer gs.mu.Unlock()
-	game, exist := gs.games[id]
+	
+	data, exist := gs.games[id]
 	if !exist {
 		return domain.Game{}, errors.New("Нет игры с таким ID")
 	}
-	return game, nil
-
+	
+	return ToDomain(data), nil
 }

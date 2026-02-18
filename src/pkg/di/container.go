@@ -14,12 +14,10 @@ var Container = fx.Options(
 	fx.Provide(
     datasource.NewStorage,
     datasource.NewRepository,
-    fx.Annotate(domain.NewGameService, fx.As(new(domain.GameService)),
-    ),
+    fx.Annotate(domain.NewGameService, fx.As(new(domain.GameService))),
     web.NewGameHandler,
     web.NewRouter,
-),
-
+	),
 	fx.Invoke(StartServer),
 )
 
