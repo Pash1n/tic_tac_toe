@@ -15,19 +15,19 @@ func NewRouter(gameHandler *GameHandler) *Router {
 	}
 }
 
-func (rout *Router) ServeHTTP(out http.ResponseWriter, in *http.Request) {
+func (router *Router) ServeHTTP(out http.ResponseWriter, in *http.Request) {
 	out.Header().Set("Content-Type", "application/json")
 	switch {
 	case in.URL.Path == "/games" && in.Method == http.MethodPost:
-		rout.gameHandler.StartGame(out, in)
+		router.gameHandler.StartGame(out, in)
 	case strings.HasPrefix(in.URL.Path, "/games/"):
 		pathParts := strings.Split(in.URL.Path, "/")
 		if len(pathParts) == 3 {
 			switch in.Method {
 			case http.MethodGet:
-				rout.gameHandler.GetGame(out, in)
+				router.gameHandler.GetGame(out, in)
 			case http.MethodPost:
-				rout.gameHandler.UpdateGame(out, in)
+				router.gameHandler.UpdateGame(out, in)
 			default:
 				http.Error(out, `{"error": "Неверный метод"}`, http.StatusMethodNotAllowed)
 			}
