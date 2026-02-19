@@ -50,7 +50,7 @@ func (gh *GameHandler) GetGame(out http.ResponseWriter, in *http.Request) {
 func (gh *GameHandler) UpdateGame(out http.ResponseWriter, in *http.Request) {
 	path := strings.Split(in.URL.Path, "/")
 	if len(path) != 3 {
-		http.Error(out, `{"error": "Неверный путь"}`, http.StatusBadRequest)
+		http.Error(out, `{"error:" "Неверный путь"}`, http.StatusBadRequest)
 		return
 	}
 	gameID := path[2]
