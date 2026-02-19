@@ -17,26 +17,23 @@ func NewStorage() *GameStorage {
 	}
 }
 
-func NewRepository(storage *GameStorage) domain.Repository { 
-	return storage
-}
-
 func (gs *GameStorage) SaveGame(g domain.Game) {
 	gs.mu.Lock()
 	defer gs.mu.Unlock()
-	
 	data := ToData(g)
 	gs.games[g.ID] = data
 }
 
-func (gs *GameStorage) GetGame(id string) (domain.Game, error) { 
+func (gs *GameStorage) FindByID(id string) (domain.Game, error) {
 	gs.mu.Lock()
 	defer gs.mu.Unlock()
-	
 	data, exist := gs.games[id]
 	if !exist {
 		return domain.Game{}, errors.New("Нет игры с таким ID")
 	}
-	
 	return ToDomain(data), nil
+}
+
+func NewRepository(storage *GameStorage) domain.Repository { // вместо анонимной
+	return storage
 }

@@ -1,7 +1,9 @@
 package datasource
 
+import "src/internal/domain"
+
 type GameData struct {
-    ID    string
-    Board [3][3]int
-    Turn  int
+	ID    string
+	Board domain.Board
+	Turn  int
 }

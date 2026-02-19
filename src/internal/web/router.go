@@ -19,7 +19,7 @@ func (rout *Router) ServeHTTP(out http.ResponseWriter, in *http.Request) {
 	out.Header().Set("Content-Type", "application/json")
 	switch {
 	case in.URL.Path == "/games" && in.Method == http.MethodPost:
-		rout.gameHandler.CreateGame(out, in)
+		rout.gameHandler.StartGame(out, in)
 	case strings.HasPrefix(in.URL.Path, "/games/"):
 		pathParts := strings.Split(in.URL.Path, "/")
 		if len(pathParts) == 3 {
@@ -36,6 +36,6 @@ func (rout *Router) ServeHTTP(out http.ResponseWriter, in *http.Request) {
 		}
 
 	default:
-		http.Error(out, `{"error": "Не найдено"}`, http.StatusNotFound)
+		http.Error(out, `{"Только методы GET и POST"}`, http.StatusNotFound)
 	}
 }

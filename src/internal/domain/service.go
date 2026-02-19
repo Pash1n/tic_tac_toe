@@ -9,13 +9,13 @@ type gameService struct {
 }
 
 func NewGameService(repo Repository) *gameService {
-	return &gameService {
+	return &gameService{
 		repo: repo,
 	}
 }
 
 func (s *gameService) GetGame(id string) (Game, error) {
-	return s.repo.GetGame(id)
+	return s.repo.FindByID(id)
 }
 
 func (s *gameService) SaveGame(g Game) {
@@ -23,7 +23,7 @@ func (s *gameService) SaveGame(g Game) {
 }
 
 func (s *gameService) UpdateBoard(id string, newBoard Board) (Game, error) {
-	game, err := s.repo.GetGame(id)
+	game, err := s.repo.FindByID(id)
 	if err != nil {
 		return Game{}, errors.New("Нет игры с таким ID")
 	}
@@ -47,7 +47,7 @@ func (s *gameService) CreateGame() string {
 }
 
 func (s *gameService) GetNextMove(id string) (int, int, error) {
-	game, err := s.repo.GetGame(id)
+	game, err := s.repo.FindByID(id)
 	if err != nil {
 		return -1, -1, errors.New("Нет игры с таким ID")
 	}
@@ -63,22 +63,22 @@ func (s *gameService) ValidateBoard(game Game, newBoard Board) error {
 		for j := range 3 {
 			if game.Board[i][j] != newBoard[i][j] {
 				if game.Board[i][j] != Empty {
-					return errors.New("ЧИТЕР!! Не затирай ходы!")
+					return errors.New("Эй читер, не затирай ходы")
 				}
 				diffs++
 			}
 		}
 	}
 	if diffs > 1 {
-		return errors.New("ЧИТЕР!! Ходи один раз!")
+		return errors.New("Эй читер, ходи один раз")
 	} else if diffs == 0 {
-		return errors.New("ЗАБЫЛ СХОДИТЬ")
+		return errors.New("Забыл сходить")
 	}
 	return nil
 }
 
 func (s *gameService) IsGameOver(id string) (bool, error) {
-	game, err := s.repo.GetGame(id)
+	game, err := s.repo.FindByID(id)
 	if err != nil {
 		return false, errors.New("Нет игры с таким ID")
 	}

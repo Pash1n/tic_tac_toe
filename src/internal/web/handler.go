@@ -17,7 +17,7 @@ func NewGameHandler(service domain.GameService) *GameHandler {
 	}
 }
 
-func (gh *GameHandler) CreateGame(w http.ResponseWriter, r *http.Request) {
+func (gh *GameHandler) StartGame(w http.ResponseWriter, r *http.Request) {
 	gameID := gh.service.CreateGame()
 	game, err := gh.service.GetGame(gameID)
 	if err != nil {
@@ -30,74 +30,74 @@ func (gh *GameHandler) CreateGame(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(response)
 }
 
-func (gh *GameHandler) GetGame(w http.ResponseWriter, r *http.Request) {
-	path := strings.Split(r.URL.Path, "/")
+func (gh *GameHandler) GetGame(out http.ResponseWriter, in *http.Request) {
+	path := strings.Split(in.URL.Path, "/")
 	if len(path) != 3 {
-		http.Error(w, "error: Неверный путь", http.StatusBadRequest)
+		http.Error(out, "error: Неверный путь", http.StatusBadRequest)
 		return
 	}
 	gameID := path[2]
 	game, err := gh.service.GetGame(gameID)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusNotFound)
+		http.Error(out, err.Error(), http.StatusNotFound)
 		return
 	}
 	response := ToGameResponse(&game)
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(response)
+	out.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(out).Encode(response)
 }
 
-func (gh *GameHandler) UpdateGame(w http.ResponseWriter, r *http.Request) {
-	path := strings.Split(r.URL.Path, "/")
+func (gh *GameHandler) UpdateGame(out http.ResponseWriter, in *http.Request) {
+	path := strings.Split(in.URL.Path, "/")
 	if len(path) != 3 {
-		http.Error(w, `{"error": "Неверный путь"}`, http.StatusBadRequest)
+		http.Error(out, `{"error": "Неверный путь"}`, http.StatusBadRequest)
 		return
 	}
 	gameID := path[2]
 	var req GameRequest
-	err := json.NewDecoder(r.Body).Decode(&req)
+	err := json.NewDecoder(in.Body).Decode(&req)
 	if err != nil {
-		http.Error(w, `{"error": "Неверный JSON"}`, http.StatusBadRequest)
+		http.Error(out, `{"error": "Неверный JSON"}`, http.StatusBadRequest)
 		return
 	}
 	game, err := gh.service.GetGame(gameID)
 	if err != nil {
-		http.Error(w, `{"error": "`+err.Error()+`"}`, http.StatusNotFound)
+		http.Error(out, `{"error": "`+err.Error()+`"}`, http.StatusNotFound)
 		return
 	}
 	isOver, err := gh.service.IsGameOver(gameID)
 	if err != nil {
-		http.Error(w, `{"error": "`+err.Error()+`"}`, http.StatusInternalServerError)
+		http.Error(out, `{"error": "`+err.Error()+`"}`, http.StatusInternalServerError)
 		return
 	}
 
 	if isOver {
-		http.Error(w, `{"error": "Игра уже закончена"}`, http.StatusBadRequest)
+		http.Error(out, `{"error": "Игра уже закончена"}`, http.StatusBadRequest)
 		return
 	}
 	err = gh.service.ValidateBoard(game, req.Board)
 	if err != nil {
-		http.Error(w, `{"error": "`+err.Error()+`"}`, http.StatusBadRequest)
+		http.Error(out, `{"error": "`+err.Error()+`"}`, http.StatusBadRequest)
 		return
 	}
 
 	playerMove := playerStep(game.Board, req.Board)
 
 	if playerMove != game.Turn {
-		http.Error(w, `{"error": "Сейчас ваш ход, используйте 1"}`, http.StatusBadRequest)
+		http.Error(out, `{"error": "Сейчас ваш ход, используйте 1"}`, http.StatusBadRequest)
 		return
 	}
 
 	game, err = gh.service.UpdateBoard(gameID, req.Board)
 	if err != nil {
-		http.Error(w, `{"error": "`+err.Error()+`"}`, http.StatusInternalServerError)
+		http.Error(out, `{"error": "`+err.Error()+`"}`, http.StatusInternalServerError)
 		return
 	}
 	isOver, _ = gh.service.IsGameOver(gameID)
 	if !isOver {
 		row, col, err := gh.service.GetNextMove(gameID)
 		if err != nil {
-			http.Error(w, `{"error": "`+err.Error()+`"}`, http.StatusInternalServerError)
+			http.Error(out, `{"error": "`+err.Error()+`"}`, http.StatusInternalServerError)
 			return
 		}
 		newBoard := game.Board
@@ -105,14 +105,14 @@ func (gh *GameHandler) UpdateGame(w http.ResponseWriter, r *http.Request) {
 
 		game, err = gh.service.UpdateBoard(gameID, newBoard)
 		if err != nil {
-			http.Error(w, `{"error": "`+err.Error()+`"}`, http.StatusInternalServerError)
+			http.Error(out, `{"error": "`+err.Error()+`"}`, http.StatusInternalServerError)
 			return
 		}
 	}
 
 	response := ToGameResponse(&game)
-	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(response)
+	out.WriteHeader(http.StatusOK)
+	json.NewEncoder(out).Encode(response)
 }
 
 func playerStep(oldBoard, newBoard domain.Board) int {
